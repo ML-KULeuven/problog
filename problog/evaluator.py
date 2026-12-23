@@ -285,7 +285,7 @@ class SemiringLogProbability(SemiringProbability):
 
     def value(self, a):
         v = float(a)
-        if -1e-9 <= v < 1e-9:
+        if -1e-9 <= v <= 0.0:
             return self.zero()
         else:
             if 0.0 - 1e-9 <= v <= 1.0 + 1e-9:
