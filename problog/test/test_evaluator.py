@@ -49,6 +49,25 @@ else:
 
 
 class TestEvaluator(unittest.TestCase):
+    def test_evaluate_small_positive_evidence(self):
+        literal = "0.000000000931322574615478515625::gate."
+        facts = "\n".join("0.5::f%d." % i for i in range(30))
+        conjunction = facts + "\ngate :- " + ", ".join("f%d" % i for i in range(30)) + "."
+        for definition in (literal, conjunction):
+            with self.subTest(definition=definition):
+                program = PrologString(
+                    definition + "\n0.5::coin. evidence(gate, true). query(coin)."
+                )
+                result = get_evaluatable(name="ddnnf").create_from(program).evaluate()
+                self.assertAlmostEqual(0.5, result[Term("coin")])
+
+    def test_evaluate_zero_probability_evidence(self):
+        from problog.errors import InconsistentEvidenceError
+
+        program = PrologString("0.0::gate. 0.5::coin. evidence(gate, true). query(coin).")
+        with self.assertRaises(InconsistentEvidenceError):
+            get_evaluatable(name="ddnnf").create_from(program).evaluate()
+
     def test_evaluate_custom_weights(self):
         """
         Tests evaluate() with custom weights (not the ones from the ProbLog file)
